@@ -25,7 +25,7 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
-        ]);
+        ], [], ['name' => 'nama kategori']);
 
         $data['slug'] = Str::slug($data['name']);
         Category::create($data);
@@ -42,7 +42,7 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
-        ]);
+        ], [], ['name' => 'nama kategori']);
 
         $data['slug'] = Str::slug($data['name']);
         $category->update($data);
@@ -52,6 +52,8 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
+        // dihapus satu per satu agar foto hewan ikut terhapus dari storage
+        $category->pets->each->delete();
         $category->delete();
 
         return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil dihapus.');

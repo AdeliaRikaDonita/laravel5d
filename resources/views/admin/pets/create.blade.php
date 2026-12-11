@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="card">
-    <form action="{{ route('admin.pets.store') }}" method="POST">
+    <form action="{{ route('admin.pets.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
         <div class="card-body">
             @include('admin.pets._form')

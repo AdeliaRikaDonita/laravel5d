@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Pet;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PetController extends Controller
 {
@@ -17,13 +18,33 @@ class PetController extends Controller
             'age' => 'required|integer|min:0|max:50',
             'gender' => 'required|in:Jantan,Betina',
             'description' => 'nullable|string',
+            'price' => 'required|integer|min:0|max:100000000',
             'status' => 'required|in:available,adopted',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ];
     }
 
-    public function index()
+    private function attributes(): array
     {
-        $pets = Pet::with('category')->latest()->paginate(10);
+        return [
+            'category_id' => 'kategori',
+            'name' => 'nama hewan',
+            'age' => 'umur',
+            'gender' => 'jenis kelamin',
+            'description' => 'deskripsi',
+            'price' => 'biaya adopsi',
+            'status' => 'status',
+            'image' => 'foto',
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        $pets = Pet::with('category')
+            ->when($request->q, fn ($q, $kw) => $q->where('name', 'like', '%' . $kw . '%'))
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('admin.pets.index', compact('pets'));
     }
@@ -37,7 +58,14 @@ class PetController extends Controller
 
     public function store(Request $request)
     {
-        Pet::create($request->validate($this->rules()));
+        $data = $request->validate($this->rules(), [], $this->attributes());
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            $data['image'] = $request->file('image')->store('pets', 'public');
+        }
+
+        Pet::create($data);
 
         return redirect()->route('admin.pets.index')->with('success', 'Data hewan berhasil ditambahkan.');
     }
@@ -51,7 +79,20 @@ class PetController extends Controller
 
     public function update(Request $request, Pet $pet)
     {
-        $pet->update($request->validate($this->rules()));
+        $data = $request->validate($this->rules(), [], $this->attributes());
+        unset($data['image']);
+
+        if ($request->hasFile('image')) {
+            if ($pet->image) {
+                Storage::disk('public')->delete($pet->image);
+            }
+            $data['image'] = $request->file('image')->store('pets', 'public');
+        } elseif ($request->boolean('remove_image') && $pet->image) {
+            Storage::disk('public')->delete($pet->image);
+            $data['image'] = null;
+        }
+
+        $pet->update($data);
 
         return redirect()->route('admin.pets.index')->with('success', 'Data hewan berhasil diperbarui.');
     }
