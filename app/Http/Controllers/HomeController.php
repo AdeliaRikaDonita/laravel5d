@@ -22,7 +22,8 @@ class HomeController extends Controller
                 $query->where('name', 'like', '%' . $keyword . '%');
             })
             ->latest()
-            ->get();
+            ->paginate(12)
+            ->withQueryString();
 
         return view('home', compact('categories', 'pets'));
     }
@@ -34,9 +35,13 @@ class HomeController extends Controller
         $sudahMengajukan = auth()->check()
             && Adoption::where('user_id', auth()->id())
                 ->where('pet_id', $pet->id)
-                ->where('status', 'pending')
+                ->whereIn('status', ['pending', 'approved'])
                 ->exists();
 
-        return view('pets.show', compact('pet', 'sudahMengajukan'));
+        $sedangDiproses = Adoption::where('pet_id', $pet->id)
+            ->where('status', 'approved')
+            ->exists();
+
+        return view('pets.show', compact('pet', 'sudahMengajukan', 'sedangDiproses'));
     }
 }

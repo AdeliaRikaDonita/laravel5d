@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Daftar')
+@section('title', 'Daftar - AdopsiPet')
 
 @section('content')
 <div class="container py-5">
@@ -8,14 +8,14 @@
         <div class="col-md-6">
             <div class="box">
                 <div class="auth-head">
-                    <div style="font-size:40px">🌿</div>
-                    <h4 class="font-weight-bold mb-0">Buat Akun Baru</h4>
+                    <div class="auth-icon"><i class="fas fa-user-plus"></i></div>
+                    <h4 class="mb-1">Buat akun baru</h4>
                     <small>Gabung dan temukan sahabat barumu</small>
                 </div>
                 <div class="p-4">
                     @if($errors->any())
                         <div class="alert alert-danger">
-                            <ul class="mb-0">
+                            <ul class="mb-0 pl-3">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
@@ -33,7 +33,7 @@
                             <input type="email" name="email" value="{{ old('email') }}" class="form-control">
                         </div>
                         <div class="form-group">
-                            <label>No. Telepon</label>
+                            <label>No. telepon</label>
                             <input type="text" name="phone" value="{{ old('phone') }}" class="form-control">
                         </div>
                         <div class="form-group">
@@ -45,7 +45,7 @@
                             <input type="password" name="password" class="form-control">
                         </div>
                         <div class="form-group">
-                            <label>Ulangi Password</label>
+                            <label>Ulangi password</label>
                             <input type="password" name="password_confirmation" class="form-control">
                         </div>
                         <button class="btn btn-green btn-block">Daftar</button>

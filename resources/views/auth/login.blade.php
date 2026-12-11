@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk')
+@section('title', 'Masuk - AdopsiPet')
 
 @section('content')
 <div class="container py-5">
@@ -8,14 +8,14 @@
         <div class="col-md-5">
             <div class="box">
                 <div class="auth-head">
-                    <div style="font-size:40px">🐾</div>
-                    <h4 class="font-weight-bold mb-0">Selamat Datang</h4>
+                    <div class="auth-icon"><i class="fas fa-paw"></i></div>
+                    <h4 class="mb-1">Selamat datang kembali</h4>
                     <small>Masuk untuk mengajukan adopsi</small>
                 </div>
                 <div class="p-4">
                     @if($errors->any())
                         <div class="alert alert-danger">
-                            <ul class="mb-0">
+                            <ul class="mb-0 pl-3">
                                 @foreach($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
